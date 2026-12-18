@@ -3,8 +3,6 @@
 # those capabilities when it later fires.
 
 (semantic/register-provider "cpp" "treesitter")
-(semantic/register-provider "cpp" "lsp")
-
 (when-let [dir (dyn :magma/plugin-dir)]
   (dofile (string dir "/task_parser.janet")))
 
@@ -20,11 +18,7 @@
 
 # ── Formatting ───────────────────────────────────────────────────────────────
 
-(formatter/register "cpp"
-  {:command "clang-format"
-   :args @["-style=file" "--fallback-style=LLVM"]})
-
-# ── Switch source ↔ header (clangd + filename fallback) ──────────────────────
+# ── Switch source ↔ header ──────────────────────────────────────────────────
 
 (defn- cpp-counterpart-path [path]
   (var target nil)
@@ -54,12 +48,9 @@
   (fn [&]
     (when-let [buf (buffer/current)]
       (when-let [path (buffer/path buf)]
-        (if (= :ready (get *lsp-servers* "cpp"))
-          (lsp/request "cpp" "textDocument/switchSourceHeader"
-                       (string "{\"uri\":\"file://" path "\"}"))
-          (if-let [target (cpp-counterpart-path path)]
+        (if-let [target (cpp-counterpart-path path)]
             (command/run "open-file" :path target)
-            (editor/echo "Current buffer is not a C++ source or header file" "error")))))))
+            (editor/echo "Current buffer is not a C++ source or header file" "error"))))))
 
 # ── Test detection (GoogleTest / Catch2) & run-gutter ────────────────────────
 
@@ -124,7 +115,7 @@
 
 (command/define "cpp-doctor"
   (fn [&]
-    (def tools ["c++" "clang++" "g++" "clangd" "clang-format" "clang-tidy" "cmake" "make" "meson" "codelldb"])
+    (def tools ["c++" "clang++" "g++" "clang-tidy" "cmake" "make" "meson" "codelldb"])
     (def parts @[])
     (each t tools
       (array/push parts (string t ":" (if (toolchain/find-extended t) "ok" "missing"))))
@@ -139,3 +130,5 @@
 (keymap/set "space c b" "cpp-compile-current-file" :cpp-mode)
 (keymap/set "space c c" "cpp-cmake-configure" :cpp-mode)
 (keymap/set "space c t" "cpp-run-test-at-cursor" :cpp-mode)
+
+(dofile (string (dyn :magma/plugin-dir) "/intel.janet"))

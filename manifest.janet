@@ -11,10 +11,6 @@
    :entry "main.janet"
    :languages ["cpp"]
    :extensions {"cpp" ["cpp" "cc" "cxx" "hpp" "hh" "hxx"]}
-   :lsp {"cpp" {:markers ["compile_commands.json" "compile_flags.txt" "CMakeLists.txt" "Makefile" "meson.build"]
-                :single-file true
-                :server-key "clangd"
-                :args ["--background-index" "--clang-tidy" "--completion-style=detailed" "--header-insertion=iwyu"]}}
    :toolchains [{:id "cpp.cmake"
                  :language "cpp"
                  :detect ["CMakeLists.txt"]
